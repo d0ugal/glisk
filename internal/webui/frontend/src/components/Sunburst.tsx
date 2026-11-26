@@ -40,7 +40,7 @@ interface SunburstProps {
 }
 
 // nodeByPath descends by folder name, stopping at the deepest that exists.
-function nodeByPath(root: SBNode, segments: string[]): SBNode {
+export function nodeByPath(root: SBNode, segments: string[]): SBNode {
     let cur: SBNode = root;
     for (const seg of segments) {
         const kids = (cur.children ?? []) as SBNode[];
@@ -58,7 +58,7 @@ const radius = SIZE / 2 / (RINGS + 1);
 // DaisyDisk's signature: every top-level folder owns a hue and its descendants
 // are tints of that hue, with a little sibling spread so adjacent arcs read
 // as distinct rather than one flat band.
-function paintTree(root: SBNode) {
+export function paintTree(root: SBNode) {
     const tops = (root.children ?? []) as SBNode[];
     tops.forEach((top, i) => {
         const hue = ((i + 0.5) / Math.max(tops.length, 1)) * 360;
