@@ -105,6 +105,22 @@ func TestLoadOptionsOpenURL(t *testing.T) {
 	}
 }
 
+func TestLoadOptionsOpenURLDisabledPerVolume(t *testing.T) {
+	// An empty OPEN_URL_<ID> turns the link off for that volume only.
+	t.Setenv("ROOTS", "/data/storage,/data/nas_data")
+	t.Setenv("OPEN_URL", "http://fm/files/{vol}/{path}")
+	t.Setenv("OPEN_URL_NAS_DATA", "")
+
+	opts := loadOptions(nil)
+	if opts[0].OpenURL != "http://fm/files/{vol}/{path}" {
+		t.Errorf("storage OpenURL = %q", opts[0].OpenURL)
+	}
+
+	if opts[1].OpenURL != "" {
+		t.Errorf("nas_data OpenURL = %q, want empty", opts[1].OpenURL)
+	}
+}
+
 func TestLoadOptionsSingleFallback(t *testing.T) {
 	// No ROOTS → single-volume fallback.
 	t.Setenv("ROOTS", "")

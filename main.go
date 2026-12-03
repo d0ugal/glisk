@@ -78,6 +78,7 @@ func envList(key string, def []string) []string {
 // openURL returns the file manager link template for a volume: OPEN_URL_<ID>
 // (id upper-cased, other characters as "_") wins over the shared OPEN_URL, so
 // volumes whose file manager names differ from their ids can still be mapped.
+// Setting OPEN_URL_<ID> to an empty value turns the link off for that volume.
 func openURL(id string) string {
 	key := "OPEN_URL_" + strings.Map(func(r rune) rune {
 		switch {
@@ -90,7 +91,11 @@ func openURL(id string) string {
 		}
 	}, id)
 
-	return env(key, os.Getenv("OPEN_URL"))
+	if v, ok := os.LookupEnv(key); ok {
+		return v
+	}
+
+	return os.Getenv("OPEN_URL")
 }
 
 // volumeSet adapts *scan.Manager to webui.VolumeSet (whose Scanner returns the

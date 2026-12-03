@@ -568,8 +568,8 @@ export function App() {
                     role="menu"
                     // keep it on-screen near the right/bottom edges
                     style={{
-                        left: Math.min(menu.x, window.innerWidth - 360),
-                        top: Math.min(menu.y, window.innerHeight - 90),
+                        left: Math.max(0, Math.min(menu.x, window.innerWidth - 360)),
+                        top: Math.max(0, Math.min(menu.y, window.innerHeight - 90)),
                     }}
                 >
                     <a
