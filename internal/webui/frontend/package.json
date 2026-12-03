@@ -5,12 +5,13 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build",
+        "build": "tsc -b && vite build && node scripts/check-bundle.mjs",
         "preview": "vite preview",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "d3": "^7.9.0",
+        "d3-transition": "^3.0.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0"
     },
