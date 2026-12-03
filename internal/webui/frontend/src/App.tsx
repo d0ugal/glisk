@@ -44,6 +44,16 @@ function toHash(vol: string, path: string[]): string {
     return "#" + [vol, ...path].map(encodeURIComponent).join("/");
 }
 
+// pathExists reports whether a folder path is present in the loaded tree.
+function pathExists(tree: TreeNode, path: string[]): boolean {
+    let cur: TreeNode | undefined = tree;
+    for (const seg of path) {
+        cur = cur.children?.find((c) => c.name === seg);
+        if (!cur) return false;
+    }
+    return true;
+}
+
 export function App() {
     const [volumes, setVolumes] = useState<VolumeInfo[]>([]);
     const [vol, setVol] = useState<string>("");
@@ -100,14 +110,22 @@ export function App() {
         [vol, load],
     );
 
-    // The first entry replaces, so Back from it leaves glisk.
+    // Navigating pushes a history entry. The URL is replaced instead when
+    // there's nothing worth going back to: the first view (so Back leaves
+    // glisk), or a URL whose volume or folder doesn't exist (a stale link, or
+    // a rescan that removed the folder). Pushing those would trap Back: it
+    // would return to the dead URL, which resolves and pushes again.
     useEffect(() => {
         if (!vol) return;
         const h = toHash(vol, focusPath);
         if (location.hash === h) return;
-        if (location.hash) history.pushState(null, "", h);
+        const cur = readHash();
+        const dead =
+            !volumes.some((v) => v.id === cur.vol) ||
+            (cur.vol === vol && tree !== null && !pathExists(tree, cur.path));
+        if (location.hash && !dead) history.pushState(null, "", h);
         else history.replaceState(null, "", h);
-    }, [vol, focusPath]);
+    }, [vol, focusPath, tree, volumes]);
 
     useEffect(() => {
         const onPop = () => {
