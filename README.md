@@ -8,7 +8,12 @@ schedule and renders an interactive map you can dive into.
 
 Go backend, React + d3 frontend, shipped as a single small container.
 
-![sunburst](docs/screenshot.png)
+![glisk demo: exploring three volumes in the sunburst and treemap views](docs/screenshots/demo.gif)
+
+| | |
+| --- | --- |
+| ![sunburst](docs/screenshots/sunburst.png) | ![zoomed into a folder](docs/screenshots/sunburst-zoomed.png) |
+| ![a games library: a few very large files](docs/screenshots/games.png) | ![treemap of a datasets volume](docs/screenshots/treemap.png) |
 
 ## Features
 
@@ -104,7 +109,16 @@ cd internal/webui/frontend && npm install && npm run dev
 
 # Full production image (multi-stage: npm build → go build → distroless-ish alpine)
 docker build -t glisk:local .
+
+# Regenerate the README screenshots and GIF (needs only Docker)
+scripts/demo/run.sh
 ```
+
+The screenshots are captured from invented demo volumes
+([`scripts/demo/fixture.sh`](scripts/demo/fixture.sh)) built from sparse files,
+so they cost no disk space. CI recaptures them for pull requests that touch
+the UI and comments the before/after on the PR; after a UI change lands on
+`main` it opens a `docs: refresh screenshots` PR.
 
 ## License
 
