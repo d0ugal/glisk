@@ -24,9 +24,14 @@ export const Treemap = forwardRef<SunburstHandle, TreemapProps>(
         const zoomRef = useRef<(p: SBNode) => void>(() => {});
         const focusPathRef = useRef(focusPath);
         focusPathRef.current = focusPath;
+        const rootRef = useRef<SBNode | null>(null);
 
         useImperativeHandle(ref, () => ({
             focusTo: (node: SBNode) => zoomRef.current(node),
+            focusToPath: (segments: string[]) => {
+                if (rootRef.current)
+                    zoomRef.current(nodeByPath(rootRef.current, segments));
+            },
         }));
 
         useEffect(() => {
@@ -41,7 +46,7 @@ export const Treemap = forwardRef<SunburstHandle, TreemapProps>(
 
             let focus = root;
             const restore = focusPathRef.current;
-            if (restore && restore.length) focus = nodeByPath(root, restore) ?? root;
+            if (restore && restore.length) focus = nodeByPath(root, restore);
 
             function render(p: SBNode) {
                 host!.replaceChildren();
@@ -152,14 +157,21 @@ export const Treemap = forwardRef<SunburstHandle, TreemapProps>(
             }
 
             zoomRef.current = zoom;
+            rootRef.current = root;
             onFocus(root);
             onHover(null);
             zoom(focus);
 
-            const ro = new ResizeObserver(() => render(focus));
+            // Redraw at most once per frame while the window is being resized.
+            let frame = 0;
+            const ro = new ResizeObserver(() => {
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => render(focus));
+            });
             ro.observe(host);
 
             return () => {
+                cancelAnimationFrame(frame);
                 ro.disconnect();
                 host.replaceChildren();
             };
