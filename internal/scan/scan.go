@@ -45,6 +45,9 @@ type Status struct {
 	NextScanUnix int64   `json:"nextScanUnix"`
 	Progress     int64   `json:"progress"`
 	Root         string  `json:"root"`
+	DiskTotal    uint64  `json:"diskTotal,omitempty"` // filesystem size
+	DiskUsed     uint64  `json:"diskUsed,omitempty"`  // used blocks, as df's "Used"
+	DiskFree     uint64  `json:"diskFree,omitempty"`  // space available to non-root users
 	Error        string  `json:"error,omitempty"`
 }
 
@@ -88,6 +91,7 @@ type Scanner struct {
 	scanning     atomic.Bool
 	progress     atomic.Int64
 	nextScanUnix atomic.Int64
+	disk         atomic.Pointer[diskSpace] // nil until statfs first succeeds
 
 	trigger chan struct{}
 }
@@ -148,6 +152,7 @@ func (s *Scanner) Start(ctx context.Context) {
 
 	go s.worker(ctx)
 	go s.scheduler(ctx)
+	go s.diskPoller(ctx)
 }
 
 // Trigger requests a scan. It is non-blocking: if a scan is already queued or
@@ -179,6 +184,10 @@ func (s *Scanner) Status() Status {
 	st.ID = s.opts.ID
 	st.Root = s.opts.DisplayRoot
 
+	if d := s.disk.Load(); d != nil {
+		st.DiskTotal, st.DiskUsed, st.DiskFree = d.total, d.used, d.free
+	}
+
 	st.NextScanUnix = s.nextScanUnix.Load()
 	if s.scanning.Load() {
 		st.Scanning = true
@@ -200,6 +209,52 @@ func (s *Scanner) Result() Result {
 	s.mu.RUnlock()
 
 	return Result{Status: s.Status(), Tree: tree}
+}
+
+// diskSpace is the filesystem capacity under the volume root, in bytes.
+type diskSpace struct{ total, used, free uint64 }
+
+// diskRefresh is how often diskPoller re-reads the filesystem's capacity.
+const diskRefresh = time.Minute
+
+// diskPoller keeps s.disk current. statfs runs here rather than in Status()
+// because it can block indefinitely on a hung network mount; this way only
+// this goroutine waits, and the HTTP handlers keep serving the last value.
+func (s *Scanner) diskPoller(ctx context.Context) {
+	t := time.NewTicker(diskRefresh)
+	defer t.Stop()
+
+	for {
+		s.refreshDisk()
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+// refreshDisk reads the filesystem capacity under the volume root. Block
+// counts are in units of the fragment size (f_frsize), which can differ from
+// f_bsize on network filesystems; df uses the same rule.
+func (s *Scanner) refreshDisk() {
+	var fs syscall.Statfs_t
+	if err := syscall.Statfs(s.opts.Root, &fs); err != nil {
+		s.disk.Store(nil)
+		return
+	}
+
+	bsize := uint64(fs.Frsize) //nolint:gosec // never negative
+	if bsize == 0 {
+		bsize = uint64(fs.Bsize) //nolint:gosec // never negative
+	}
+
+	s.disk.Store(&diskSpace{
+		total: fs.Blocks * bsize,
+		used:  (fs.Blocks - fs.Bfree) * bsize,
+		free:  fs.Bavail * bsize,
+	})
 }
 
 // worker runs scans serially on a dedicated, low-priority OS thread.

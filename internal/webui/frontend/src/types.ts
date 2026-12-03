@@ -16,6 +16,9 @@ export interface Status {
     nextScanUnix: number;
     progress: number;
     root: string;
+    diskTotal?: number;
+    diskUsed?: number;
+    diskFree?: number;
     error?: string;
 }
 

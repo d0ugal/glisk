@@ -256,6 +256,29 @@ func TestExcludedMatchesAnyGlob(t *testing.T) {
 	}
 }
 
+func TestStatusReportsDiskSpace(t *testing.T) {
+	s := New(Options{Root: t.TempDir()})
+	if st := s.Status(); st.DiskTotal != 0 {
+		t.Errorf("disk space reported before the first read: %+v", st)
+	}
+
+	s.refreshDisk()
+
+	st := s.Status()
+	if st.DiskTotal == 0 || st.DiskUsed > st.DiskTotal || st.DiskFree > st.DiskTotal || st.DiskUsed+st.DiskFree > st.DiskTotal {
+		t.Errorf("disk space = used %d, free %d of %d", st.DiskUsed, st.DiskFree, st.DiskTotal)
+	}
+}
+
+func TestStatusOmitsDiskSpaceWhenStatfsFails(t *testing.T) {
+	s := New(Options{Root: filepath.Join(t.TempDir(), "missing")})
+	s.refreshDisk()
+
+	if st := s.Status(); st.DiskTotal != 0 || st.DiskUsed != 0 || st.DiskFree != 0 {
+		t.Errorf("disk space reported for a missing root: %+v", st)
+	}
+}
+
 func TestHardLinksCountedOnce(t *testing.T) {
 	root := t.TempDir()
 	for _, d := range []string{"a", "b"} {
