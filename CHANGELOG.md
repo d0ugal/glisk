@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/d0ugal/glisk/compare/v0.1.1...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* open folders in a web file manager ([#124](https://github.com/d0ugal/glisk/issues/124)) ([a2f3911](https://github.com/d0ugal/glisk/commit/a2f39117b83e593349d00616b2523ddbc004d26c))
+* show disk size and free space for each volume ([#113](https://github.com/d0ugal/glisk/issues/113)) ([b6502c7](https://github.com/d0ugal/glisk/commit/b6502c7947ba548c37c5f79026e5584b9039959f))
+* **ui:** add a zoomable treemap view ([#123](https://github.com/d0ugal/glisk/issues/123)) ([ee7b781](https://github.com/d0ugal/glisk/commit/ee7b78171ceaec92b69d040e768c989d3fa8af91))
+* **ui:** back/forward through folders via the URL ([#122](https://github.com/d0ugal/glisk/issues/122)) ([bb63bed](https://github.com/d0ugal/glisk/commit/bb63bedc9a246bc76c3aefa2201652e10faae28c))
+
+
+### Bug Fixes
+
+* **scan:** count hard-linked files once ([5eaa324](https://github.com/d0ugal/glisk/commit/5eaa324b1613d039076db90e0da7a80657df0d96))
+* **ui:** keep d3-transition in the bundle so zooming works ([#120](https://github.com/d0ugal/glisk/issues/120)) ([cf7c563](https://github.com/d0ugal/glisk/commit/cf7c563ccd78b295b423a52a8beb2dab71b014c7))
+
 ## [0.1.1](https://github.com/d0ugal/glisk/compare/v0.1.0...v0.1.1) (2026-05-31)
 
 
