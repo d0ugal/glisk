@@ -13,17 +13,21 @@ interface TreemapProps {
     onHover: (node: SBNode | null) => void;
     onFocus: (node: SBNode) => void;
     focusPath?: string[];
+    // Right-click on a box. The handler decides whether to preventDefault.
+    onContextMenu?: (node: SBNode, event: MouseEvent) => void;
 }
 
 const LEVELS = 3; // visible depth below the folder in view
 const HEADER = 16; // folder label strip; also the click target for a parent
 
 export const Treemap = forwardRef<SunburstHandle, TreemapProps>(
-    function Treemap({ data, onHover, onFocus, focusPath }, ref) {
+    function Treemap({ data, onHover, onFocus, focusPath, onContextMenu }, ref) {
         const hostRef = useRef<HTMLDivElement>(null);
         const zoomRef = useRef<(p: SBNode) => void>(() => {});
         const focusPathRef = useRef(focusPath);
         focusPathRef.current = focusPath;
+        const contextMenuRef = useRef(onContextMenu);
+        contextMenuRef.current = onContextMenu;
         const rootRef = useRef<SBNode | null>(null);
 
         useImperativeHandle(ref, () => ({
@@ -128,6 +132,10 @@ export const Treemap = forwardRef<SunburstHandle, TreemapProps>(
                     .text((d) =>
                         d.x1 - d.x0 > 30 && d.y1 - d.y0 > 12 ? d.data.name : "",
                     );
+
+                cell.on("contextmenu", (e: MouseEvent, d) =>
+                    contextMenuRef.current?.(d, e),
+                );
 
                 cell.on("mouseenter", function (_e, d) {
                     onHover(d);

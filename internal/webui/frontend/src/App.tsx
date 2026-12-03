@@ -99,6 +99,7 @@ export function App() {
     const switchView = useCallback((v: View) => {
         setView(v);
         setHover(null);
+        setMenu(null);
         try {
             localStorage.setItem("glisk.view", v);
         } catch {
@@ -396,6 +397,7 @@ export function App() {
                                 onHover={onHover}
                                 onFocus={onFocus}
                                 focusPath={focusPath}
+                                onContextMenu={onContextMenu}
                             />
                         ) : (
                             <Sunburst
