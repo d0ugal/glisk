@@ -4,6 +4,6 @@
     "type": "module",
     "description": "Captures the README screenshots and demo GIF; see run.sh",
     "dependencies": {
-        "playwright": "1.65.1"
+        "playwright": "1.65.2"
     }
 }
