@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/d0ugal/glisk/compare/v0.2.1...v0.2.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency playwright to v1.66.0 ([#142](https://github.com/d0ugal/glisk/issues/142)) ([1ca3c1f](https://github.com/d0ugal/glisk/commit/1ca3c1f2602803c1dce5b24bd89a526c630d544e))
+
 ## [0.2.1](https://github.com/d0ugal/glisk/compare/v0.2.0...v0.2.1) (2026-12-08)
 
 
