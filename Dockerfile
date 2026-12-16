@@ -13,7 +13,7 @@ COPY internal/webui/frontend/ ./
 RUN npm run build
 
 # Go build stage
-FROM docker.io/library/golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS builder
+FROM docker.io/library/golang:1.27-alpine@sha256:e721a25341dede69b3663852da9a94e5e0fba7441ec4408b562b50aff5a41523 AS builder
 
 WORKDIR /build
 
