@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -526,7 +527,10 @@ func (s *Scanner) RescanSubtree(ctx context.Context, segments []string) error {
 		return errors.New("no existing scan to update; run a full scan first")
 	}
 
-	tree := s.result.Tree
+	// Results already handed out are read without the lock, so never change
+	// them: copy the nodes on the path to the folder and publish a new result.
+	tree := cloneSpine(s.result.Tree, segments)
+	status := s.result.Status
 	minSize := int64(s.opts.MinFraction * float64(s.result.Status.TotalBytes))
 	node := s.project(raw, len(segments), minSize)
 
@@ -548,8 +552,9 @@ func (s *Scanner) RescanSubtree(ctx context.Context, segments []string) error {
 		n.Size += delta
 	}
 
-	s.result.Status.TotalBytes = tree.Size
-	s.result.Status.LastScanUnix = time.Now().Unix()
+	status.TotalBytes = tree.Size
+	status.LastScanUnix = time.Now().Unix()
+	s.result = &Result{Status: status, Tree: tree}
 
 	if err := s.saveCache(s.result); err != nil {
 		s.log.Warn("could not save cache after folder rescan", "err", err)
@@ -559,6 +564,21 @@ func (s *Scanner) RescanSubtree(ctx context.Context, segments []string) error {
 		"path", strings.Join(segments, "/"), "files", files, "dirs", dirs, "bytes", node.Size)
 
 	return nil
+}
+
+// cloneSpine copies n and the descendants named by segments, along with their
+// child slices. Everything off that path is shared with the original.
+func cloneSpine(n *Node, segments []string) *Node {
+	clone := *n
+	clone.Children = slices.Clone(n.Children)
+
+	if len(segments) > 0 {
+		if i, child := childByName(&clone, segments[0]); child != nil {
+			clone.Children[i] = cloneSpine(child, segments[1:])
+		}
+	}
+
+	return &clone
 }
 
 // childByName finds a child node by exact name.
