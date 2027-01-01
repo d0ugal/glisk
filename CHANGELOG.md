@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/d0ugal/glisk/compare/v0.2.4...v0.2.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* keep the last result when a scan fails ([655709b](https://github.com/d0ugal/glisk/commit/655709bc1ae7c3ed3903e324c082dd724e58de46))
+
 ## [0.2.4](https://github.com/d0ugal/glisk/compare/v0.2.3...v0.2.4) (2027-01-01)
 
 
