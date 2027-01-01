@@ -132,11 +132,24 @@ func loadOptions(logger *slog.Logger) []scan.Options {
 	var optsList []scan.Options
 
 	if roots := envList("ROOTS", nil); len(roots) > 0 {
+		names := map[string]int{}
+		for _, root := range roots {
+			names[filepath.Base(root)]++
+		}
+
 		for _, root := range roots {
 			o := base
 			o.Root = root
 			o.ID = filepath.Base(root)
 			o.DisplayRoot = "/" + o.ID
+
+			// The id names the volume in the API and its cache file, so two
+			// roots with the same base name need the whole path.
+			if names[o.ID] > 1 {
+				o.DisplayRoot = filepath.Clean(root)
+				o.ID = strings.ReplaceAll(strings.Trim(o.DisplayRoot, "/"), "/", "-")
+			}
+
 			o.CachePath = filepath.Join(cacheDir, o.ID+".json.gz")
 			o.OpenURL = openURL(o.ID)
 			optsList = append(optsList, o)
