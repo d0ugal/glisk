@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/d0ugal/glisk/compare/v0.2.3...v0.2.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* don't modify a handed-out tree during a folder rescan ([4acb979](https://github.com/d0ugal/glisk/commit/4acb979fac0125b5f863a8cf5054a648129f74fe))
+
 ## [0.2.3](https://github.com/d0ugal/glisk/compare/v0.2.2...v0.2.3) (2026-12-21)
 
 
