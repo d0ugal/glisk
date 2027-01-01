@@ -281,15 +281,21 @@ func (s *Scanner) worker(ctx context.Context) {
 	}
 }
 
+// nextScan returns when it will next be the given hour. Days are added by the
+// calendar because one is 23 or 25 hours long when the clocks change.
+func nextScan(now time.Time, hour int) time.Time {
+	next := time.Date(now.Year(), now.Month(), now.Day(), hour, 0, 0, 0, now.Location())
+	if !next.After(now) {
+		next = time.Date(now.Year(), now.Month(), now.Day()+1, hour, 0, 0, 0, now.Location())
+	}
+
+	return next
+}
+
 // scheduler fires a trigger once per day at the configured hour.
 func (s *Scanner) scheduler(ctx context.Context) {
 	for {
-		now := time.Now()
-
-		next := time.Date(now.Year(), now.Month(), now.Day(), s.opts.ScanHour, 0, 0, 0, now.Location())
-		if !next.After(now) {
-			next = next.Add(24 * time.Hour)
-		}
+		next := nextScan(time.Now(), s.opts.ScanHour)
 
 		s.nextScanUnix.Store(next.Unix())
 		s.log.Info("next scheduled scan", "at", next.Format(time.RFC3339))
@@ -341,6 +347,26 @@ func (s *Scanner) runScan(ctx context.Context) {
 		return
 	}
 
+	// Nothing could be read, for example because the disk is not mounted. An
+	// empty tree would replace the last good one, here and in the cache.
+	if walkErr != nil {
+		s.log.Error("scan failed, keeping the previous result", "root", s.opts.Root, "err", walkErr)
+
+		failed := Result{}
+
+		s.mu.Lock()
+		if s.result != nil {
+			failed = *s.result
+		}
+
+		failed.Status.Error = walkErr.Error()
+		s.result = &failed
+		s.mu.Unlock()
+		s.scanning.Store(false)
+
+		return
+	}
+
 	st := Status{
 		Scanning:     false,
 		HasData:      true,
@@ -351,10 +377,6 @@ func (s *Scanner) runScan(ctx context.Context) {
 		DurationSec:  time.Since(start).Seconds(),
 		Root:         s.opts.DisplayRoot,
 	}
-	if walkErr != nil {
-		st.Error = walkErr.Error()
-	}
-
 	res := &Result{Status: st, Tree: tree}
 
 	s.mu.Lock()
@@ -398,6 +420,10 @@ func (s *Scanner) buildRawAt(ctx context.Context, fsRoot, rootName string, throt
 	seen := map[[2]uint64]struct{}{}
 
 	walkErr = filepath.WalkDir(fsRoot, func(path string, d fs.DirEntry, err error) error {
+		if err != nil && path == fsRoot {
+			return err // nothing can be scanned
+		}
+
 		if err != nil {
 			return nil // skip unreadable entries, keep going
 		}

@@ -160,3 +160,21 @@ func TestVolumeSetAdapter(t *testing.T) {
 		t.Error("Scanner(nope) should not be found")
 	}
 }
+
+// The id names the volume in the API and its cache file, so it must be unique.
+func TestLoadOptionsRootsWithSameName(t *testing.T) {
+	t.Setenv("ROOTS", "/mnt/a/data,/mnt/b/data,/mnt/media")
+	t.Setenv("CACHE_DIR", "/tmp/c")
+
+	opts := loadOptions(nil)
+
+	for i, want := range []struct{ id, label, cache string }{
+		{"mnt-a-data", "/mnt/a/data", "/tmp/c/mnt-a-data.json.gz"},
+		{"mnt-b-data", "/mnt/b/data", "/tmp/c/mnt-b-data.json.gz"},
+		{"media", "/media", "/tmp/c/media.json.gz"},
+	} {
+		if opts[i].ID != want.id || opts[i].DisplayRoot != want.label || opts[i].CachePath != want.cache {
+			t.Errorf("volume %d = %q %q %q, want %+v", i, opts[i].ID, opts[i].DisplayRoot, opts[i].CachePath, want)
+		}
+	}
+}

@@ -68,7 +68,7 @@ All configuration is via environment variables.
 | Var              | Default               | Meaning                                                        |
 | ---------------- | --------------------- | -------------------------------------------------------------- |
 | `GLISK_PASSWORD` | — (required)          | Web UI password. The server refuses to start without it.       |
-| `ROOTS`          | —                     | Comma-separated paths, one sunburst each (id/label from the base name). |
+| `ROOTS`          | —                     | Comma-separated paths, one sunburst each (id/label from the base name, or the whole path if two share it). |
 | `CACHE_DIR`      | `/cache`              | Directory for per-volume `<id>.json.gz` caches.                |
 | `SCAN_ROOT`      | `/data`               | Single-volume fallback when `ROOTS` is unset.                  |
 | `DISPLAY_ROOT`   | = `SCAN_ROOT`         | Centre label in single-volume mode.                            |
